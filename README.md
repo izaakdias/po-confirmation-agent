@@ -22,7 +22,7 @@ This repository is a working demo of that workflow end to end, with the numbers 
 
 - **Supplier email intake** — newest-message extraction (bottom-posted and top-posted quotes, Outlook-style blocks), HTML tables, pipe tables with different headers, bullet lines, CSV attachments, several date and price formats, PO reference variants.
 - **Evidence-grounded extraction** — every PO reference, intent and line item carries `{snippet, source, verified}`; a grounding gate rejects snippets that are not found in the source.
-- **Reconciliation against the ERP PO** — price tolerance ±0.5%, promised date up to +2 days after the required date, exact quantity, SKU match, currency match, sender-domain match; 17 explicit reason codes with severity ordering.
+- **Reconciliation against the ERP PO** — price tolerance ±0.5%, promised date up to +2 days after the required date, exact quantity, SKU match, currency match, sender-domain match; 18 explicit reason codes with severity ordering.
 - **Idempotent execution** — deterministic `Idempotency-Key`s for ERP confirmations and TMS shipments, Message-ID dedupe on intake, retries with backoff, dead-letter and replay, and continuation after partial failure (TMS down after the ERP already committed).
 - **Human approval queue** — approve executes the proposed action once; reject writes nothing and replies to the supplier; a second decision returns `409` and never duplicates a side effect.
 - **Signed webhooks** — HMAC-SHA256 over `timestamp.raw_body`, 300 s tolerance, event-id dedupe, unknown event types recorded as ignored, and an ERP mirror table updated from events.
