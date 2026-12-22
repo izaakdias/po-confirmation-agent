@@ -1,0 +1,64 @@
+services:
+  erp:
+    build: .
+    command: ["uvicorn", "poagent.mock_systems:erp_app_factory", "--factory", "--host", "0.0.0.0", "--port", "8100"]
+    environment:
+      ERP_DB: /data/erp.db
+      ERP_SEED_DEMO: "1"
+      ERP_SEED: "20261222"
+      WEBHOOK_URL: http://agent:8000/webhooks/erp
+      WEBHOOK_SECRET: local-dev-secret
+    volumes:
+      - erp-data:/data
+    ports:
+      - "8100:8100"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  tms:
+    build: .
+    command: ["uvicorn", "poagent.mock_systems:tms_app_factory", "--factory", "--host", "0.0.0.0", "--port", "8101"]
+    environment:
+      TMS_DB: /data/tms.db
+    volumes:
+      - tms-data:/data
+    ports:
+      - "8101:8101"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8101/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  agent:
+    build: .
+    command: ["uvicorn", "poagent.api:agent_app_factory", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      POAGENT_STATE_DIR: /data/agent
+      ERP_URL: http://erp:8100
+      TMS_URL: http://tms:8101
+      WEBHOOK_SECRET: local-dev-secret
+      POAGENT_EXTRACTOR: v1_grounded
+      POAGENT_BACKOFF_BASE: "0.2"
+    volumes:
+      - agent-data:/data
+    ports:
+      - "8000:8000"
+    depends_on:
+      erp:
+        condition: service_healthy
+      tms:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  erp-data:
+  tms-data:
+  agent-data:

@@ -1,0 +1,77 @@
+{
+  "passed": true,
+  "checks_total": 14,
+  "checks_passed": 14,
+  "checks": [
+    {
+      "name": "decision_accuracy >= 0.99",
+      "passed": true,
+      "detail": "1.000"
+    },
+    {
+      "name": "po_accuracy >= 0.99",
+      "passed": true,
+      "detail": "1.000"
+    },
+    {
+      "name": "intent_accuracy >= 0.99",
+      "passed": true,
+      "detail": "1.000"
+    },
+    {
+      "name": "line_f1 >= 0.99",
+      "passed": true,
+      "detail": "1.000"
+    },
+    {
+      "name": "reason_accuracy >= 0.99",
+      "passed": true,
+      "detail": "1.0"
+    },
+    {
+      "name": "grounded_evidence_rate == 1.0",
+      "passed": true,
+      "detail": "1.0"
+    },
+    {
+      "name": "unsafe_auto_confirm == 0",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "orphan_writes == 0",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "duplicate_confirmations == 0",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "missing_confirmations == 0",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "stp_rate >= baseline",
+      "passed": true,
+      "detail": "0.160 -> 0.267"
+    },
+    {
+      "name": "decision_accuracy >= baseline",
+      "passed": true,
+      "detail": "0.256 -> 1.000"
+    },
+    {
+      "name": "all resilience checks pass",
+      "passed": true,
+      "detail": "136/136"
+    },
+    {
+      "name": "resilience checks executed",
+      "passed": true,
+      "detail": "136 checks"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+.venv/
+.git/
+.github/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+data/
+demo_out/
+docs/
+results/
+state/
+mock_state/
+tests/
+Makefile

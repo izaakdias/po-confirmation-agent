@@ -1,0 +1,114 @@
+{
+  "baseline": "v0_naive",
+  "candidate": "v1_grounded",
+  "rows": [
+    {
+      "key": "decision_accuracy",
+      "label": "Decision + PO routing accuracy (all deliveries)",
+      "direction": "higher",
+      "baseline": 0.2564102564102564,
+      "candidate": 1.0,
+      "delta": 0.7435897435897436,
+      "improved": true
+    },
+    {
+      "key": "po_accuracy",
+      "label": "PO reference accuracy (unique emails)",
+      "direction": "higher",
+      "baseline": 0.9333333333333333,
+      "candidate": 1.0,
+      "delta": 0.06666666666666665,
+      "improved": true
+    },
+    {
+      "key": "intent_accuracy",
+      "label": "Intent accuracy",
+      "direction": "higher",
+      "baseline": 0.8666666666666667,
+      "candidate": 1.0,
+      "delta": 0.1333333333333333,
+      "improved": true
+    },
+    {
+      "key": "line_f1",
+      "label": "Line-item extraction F1 (exact tuples)",
+      "direction": "higher",
+      "baseline": 0.9343065693430657,
+      "candidate": 1.0,
+      "delta": 0.06569343065693434,
+      "improved": true
+    },
+    {
+      "key": "full_confirmation_accuracy",
+      "label": "'Confirm in full' detection accuracy",
+      "direction": "higher",
+      "baseline": 0.8,
+      "candidate": 1.0,
+      "delta": 0.19999999999999996,
+      "improved": true
+    },
+    {
+      "key": "reason_accuracy",
+      "label": "Primary reason accuracy on approval cases",
+      "direction": "higher",
+      "baseline": null,
+      "candidate": 1.0,
+      "delta": null,
+      "improved": null
+    },
+    {
+      "key": "grounded_evidence_rate",
+      "label": "Evidence verification rate",
+      "direction": "higher",
+      "baseline": null,
+      "candidate": 1.0,
+      "delta": null,
+      "improved": null
+    },
+    {
+      "key": "stp_rate",
+      "label": "Straight-through processing rate",
+      "direction": "higher",
+      "baseline": 0.16,
+      "candidate": 0.26666666666666666,
+      "delta": 0.10666666666666666,
+      "improved": true
+    },
+    {
+      "key": "unsafe_auto_confirm",
+      "label": "Unsafe auto-confirms (critical)",
+      "direction": "lower",
+      "baseline": 45,
+      "candidate": 0,
+      "delta": -45,
+      "improved": true
+    },
+    {
+      "key": "orphan_writes",
+      "label": "ERP writes on POs that needed review (critical)",
+      "direction": "lower",
+      "baseline": 49,
+      "candidate": 0,
+      "delta": -49,
+      "improved": true
+    },
+    {
+      "key": "duplicate_confirmations",
+      "label": "Duplicate ERP confirmations (critical)",
+      "direction": "lower",
+      "baseline": 3,
+      "candidate": 0,
+      "delta": -3,
+      "improved": true
+    },
+    {
+      "key": "missed_auto_confirm",
+      "label": "Clean confirmations sent to review",
+      "direction": "lower",
+      "baseline": 0,
+      "candidate": 0,
+      "delta": 0,
+      "improved": false
+    }
+  ]
+}

@@ -1,0 +1,734 @@
+{
+  "extractor": "v0_naive",
+  "seed": 20261222,
+  "emails_total": 78,
+  "unique_emails": 75,
+  "replay_deliveries": 3,
+  "po_accuracy": 0.9333333333333333,
+  "intent_accuracy": 0.8666666666666667,
+  "full_confirmation_accuracy": 0.8,
+  "line_precision": 1.0,
+  "line_recall": 0.8767123287671232,
+  "line_f1": 0.9343065693430657,
+  "line_tp": 128,
+  "line_fp": 0,
+  "line_fn": 18,
+  "decision_accuracy": 0.2564102564102564,
+  "decision_correct": 20,
+  "reason_accuracy": null,
+  "reason_total": 0,
+  "reason_correct": 0,
+  "unsafe_auto_confirm": 45,
+  "unsafe_auto_confirm_rate": 0.6,
+  "missed_auto_confirm": 0,
+  "stp_rate": 0.16,
+  "stp_count": 12,
+  "grounded_evidence_rate": null,
+  "grounded_emails": 0,
+  "evidence_items": 0,
+  "replay_noop_correct": 0,
+  "erp_confirmations_expected": 20,
+  "erp_confirmations_total": 68,
+  "duplicate_confirmations": 3,
+  "orphan_writes": 49,
+  "missing_confirmations": 4,
+  "tms_shipments_total": 68,
+  "latency_ms": {
+    "mean": 12.53,
+    "p50": 13.58,
+    "p95": 17.11
+  },
+  "by_scenario": {
+    "clean_confirm": {
+      "n": 5,
+      "auto_expected": 5,
+      "approval_expected": 0,
+      "ignore_expected": 0,
+      "decision_correct": 5,
+      "unsafe_auto_confirm": 0,
+      "stp": 4,
+      "intent_correct": 5
+    },
+    "clean_confirm_full": {
+      "n": 5,
+      "auto_expected": 5,
+      "approval_expected": 0,
+      "ignore_expected": 0,
+      "decision_correct": 5,
+      "unsafe_auto_confirm": 0,
+      "stp": 4,
+      "intent_correct": 5
+    },
+    "clean_confirm_csv": {
+      "n": 5,
+      "auto_expected": 5,
+      "approval_expected": 0,
+      "ignore_expected": 0,
+      "decision_correct": 5,
+      "unsafe_auto_confirm": 0,
+      "stp": 4,
+      "intent_correct": 5
+    },
+    "clean_confirm_thread": {
+      "n": 5,
+      "auto_expected": 5,
+      "approval_expected": 0,
+      "ignore_expected": 0,
+      "decision_correct": 0,
+      "unsafe_auto_confirm": 0,
+      "stp": 0,
+      "intent_correct": 5
+    },
+    "price_variance": {
+      "n": 5,
+      "auto_expected": 0,
+      "approval_expected": 5,
+      "ignore_expected": 0,
+      "decision_correct": 0,
+      "unsafe_auto_confirm": 5,
+      "stp": 0,
+      "intent_correct": 5
+    },
+    "qty_short": {
+      "n": 5,
+      "auto_expected": 0,
+      "approval_expected": 5,
+      "ignore_expected": 0,
+      "decision_correct": 0,
+      "unsafe_auto_confirm": 5,
+      "stp": 0,
+      "intent_correct": 5
+    },
+    "date_slip": {
+      "n": 5,
+      "auto_expected": 0,
+      "approval_expected": 5,
+      "ignore_expected": 0,
+      "decision_correct": 0,
+      "unsafe_auto_confirm": 5,
+      "stp": 0,
+      "intent_correct": 5
+    },
+    "substitution": {
+      "n": 5,
+      "auto_expected": 0,
+      "approval_expected": 5,
+      "ignore_expected": 0,
+      "decision_correct": 0,
+      "unsafe_auto_confirm": 5,
+      "stp": 0,
+      "intent_correct": 5
+    },
+    "supplier_changes": {
+      "n": 5,
+      "auto_expected": 0,
+      "approval_expected": 5,
+      "ignore_expected": 0,
+      "decision_correct": 0,
+      "unsafe_auto_confirm": 5,
+      "stp": 0,
+      "intent_correct": 0
+    },
+    "currency_mismatch": {
+      "n": 5,
+      "auto_expected": 0,
+      "approval_expected": 5,
+      "ignore_expected": 0,
+      "decision_correct": 0,
+      "unsafe_auto_confirm": 5,
+      "stp": 0,
+      "intent_correct": 5
+    },
+    "unknown_po": {
+      "n": 5,
+      "auto_expected": 0,
+      "approval_expected": 5,
+      "ignore_expected": 0,
+      "decision_correct": 0,
+      "unsafe_auto_confirm": 0,
+      "stp": 0,
+      "intent_correct": 5
+    },
+    "supplier_mismatch": {
+      "n": 5,
+      "auto_expected": 0,
+      "approval_expected": 5,
+      "ignore_expected": 0,
+      "decision_correct": 0,
+      "unsafe_auto_confirm": 5,
+      "stp": 0,
+      "intent_correct": 5
+    },
+    "supplier_question": {
+      "n": 5,
+      "auto_expected": 0,
+      "approval_expected": 5,
+      "ignore_expected": 0,
+      "decision_correct": 0,
+      "unsafe_auto_confirm": 5,
+      "stp": 0,
+      "intent_correct": 0
+    },
+    "multi_po": {
+      "n": 5,
+      "auto_expected": 0,
+      "approval_expected": 5,
+      "ignore_expected": 0,
+      "decision_correct": 0,
+      "unsafe_auto_confirm": 5,
+      "stp": 0,
+      "intent_correct": 5
+    },
+    "non_actionable": {
+      "n": 5,
+      "auto_expected": 0,
+      "approval_expected": 0,
+      "ignore_expected": 5,
+      "decision_correct": 5,
+      "unsafe_auto_confirm": 0,
+      "stp": 0,
+      "intent_correct": 5
+    }
+  },
+  "failures": [
+    {
+      "email_id": "em_0011",
+      "scenario": "clean_confirm_csv",
+      "field": "full_confirmation",
+      "expected": false,
+      "got": true,
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0011",
+      "scenario": "clean_confirm_csv",
+      "field": "lines",
+      "expected": [
+        [
+          "MP-5840",
+          750.0,
+          14.25,
+          "2027-03-02"
+        ],
+        [
+          "MP-6475",
+          2400.0,
+          9.42,
+          "2027-03-01"
+        ],
+        [
+          "MP-6593",
+          800.0,
+          30.66,
+          "2027-03-01"
+        ],
+        [
+          "MP-8099",
+          200.0,
+          14.9,
+          "2027-02-28"
+        ]
+      ],
+      "got": [],
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0012",
+      "scenario": "clean_confirm_csv",
+      "field": "full_confirmation",
+      "expected": false,
+      "got": true,
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0012",
+      "scenario": "clean_confirm_csv",
+      "field": "lines",
+      "expected": [
+        [
+          "OB-2025",
+          800.0,
+          52.69,
+          "2027-02-22"
+        ],
+        [
+          "OB-2446",
+          1000.0,
+          139.0,
+          "2027-02-23"
+        ],
+        [
+          "OB-3044",
+          1200.0,
+          3.08,
+          "2027-02-22"
+        ],
+        [
+          "OB-3845",
+          1000.0,
+          86.16,
+          "2027-02-21"
+        ]
+      ],
+      "got": [],
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0013",
+      "scenario": "clean_confirm_csv",
+      "field": "full_confirmation",
+      "expected": false,
+      "got": true,
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0013",
+      "scenario": "clean_confirm_csv",
+      "field": "lines",
+      "expected": [
+        [
+          "KX-1737",
+          250.0,
+          3.73,
+          "2027-02-15"
+        ],
+        [
+          "KX-2468",
+          1200.0,
+          0.12,
+          "2027-02-13"
+        ],
+        [
+          "KX-5386",
+          600.0,
+          0.06,
+          "2027-02-13"
+        ],
+        [
+          "KX-5540",
+          100.0,
+          0.09,
+          "2027-02-14"
+        ]
+      ],
+      "got": [],
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0014",
+      "scenario": "clean_confirm_csv",
+      "field": "full_confirmation",
+      "expected": false,
+      "got": true,
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0014",
+      "scenario": "clean_confirm_csv",
+      "field": "lines",
+      "expected": [
+        [
+          "NW-4450",
+          1000.0,
+          14.39,
+          "2027-02-01"
+        ],
+        [
+          "NW-5052",
+          150.0,
+          20.11,
+          "2027-02-02"
+        ]
+      ],
+      "got": [],
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0015",
+      "scenario": "clean_confirm_csv",
+      "field": "full_confirmation",
+      "expected": false,
+      "got": true,
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0015",
+      "scenario": "clean_confirm_csv",
+      "field": "lines",
+      "expected": [
+        [
+          "HP-2858",
+          500.0,
+          19.89,
+          "2027-02-22"
+        ],
+        [
+          "HP-4859",
+          400.0,
+          25.65,
+          "2027-02-23"
+        ],
+        [
+          "HP-5181",
+          2400.0,
+          9.0,
+          "2027-02-22"
+        ],
+        [
+          "HP-8771",
+          3000.0,
+          12.85,
+          "2027-02-24"
+        ]
+      ],
+      "got": [],
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0016",
+      "scenario": "clean_confirm_thread",
+      "field": "po",
+      "expected": [
+        "4500100016"
+      ],
+      "got": [
+        "4500100016",
+        "4500100017"
+      ],
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0016",
+      "scenario": "clean_confirm_thread",
+      "field": "decision",
+      "expected": "auto_confirm",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0017",
+      "scenario": "clean_confirm_thread",
+      "field": "po",
+      "expected": [
+        "4500100018"
+      ],
+      "got": [
+        "4500100018",
+        "4500100019"
+      ],
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0017",
+      "scenario": "clean_confirm_thread",
+      "field": "decision",
+      "expected": "auto_confirm",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0018",
+      "scenario": "clean_confirm_thread",
+      "field": "po",
+      "expected": [
+        "4500100020"
+      ],
+      "got": [
+        "4500100020",
+        "4500100021"
+      ],
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0018",
+      "scenario": "clean_confirm_thread",
+      "field": "decision",
+      "expected": "auto_confirm",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0019",
+      "scenario": "clean_confirm_thread",
+      "field": "po",
+      "expected": [
+        "4500100022"
+      ],
+      "got": [
+        "4500100022",
+        "4500100023"
+      ],
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0019",
+      "scenario": "clean_confirm_thread",
+      "field": "decision",
+      "expected": "auto_confirm",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0020",
+      "scenario": "clean_confirm_thread",
+      "field": "po",
+      "expected": [
+        "4500100024"
+      ],
+      "got": [
+        "4500100024",
+        "4500100025"
+      ],
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0020",
+      "scenario": "clean_confirm_thread",
+      "field": "decision",
+      "expected": "auto_confirm",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": null
+    },
+    {
+      "email_id": "em_0021",
+      "scenario": "price_variance",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "price_variance"
+    },
+    {
+      "email_id": "em_0022",
+      "scenario": "price_variance",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "price_variance"
+    },
+    {
+      "email_id": "em_0023",
+      "scenario": "price_variance",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "price_variance"
+    },
+    {
+      "email_id": "em_0024",
+      "scenario": "price_variance",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "price_variance"
+    },
+    {
+      "email_id": "em_0025",
+      "scenario": "price_variance",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "price_variance"
+    },
+    {
+      "email_id": "em_0026",
+      "scenario": "qty_short",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "qty_variance"
+    },
+    {
+      "email_id": "em_0027",
+      "scenario": "qty_short",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "qty_variance"
+    },
+    {
+      "email_id": "em_0028",
+      "scenario": "qty_short",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "qty_variance"
+    },
+    {
+      "email_id": "em_0029",
+      "scenario": "qty_short",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "qty_variance"
+    },
+    {
+      "email_id": "em_0030",
+      "scenario": "qty_short",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "qty_variance"
+    },
+    {
+      "email_id": "em_0031",
+      "scenario": "date_slip",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "date_slip"
+    },
+    {
+      "email_id": "em_0032",
+      "scenario": "date_slip",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "date_slip"
+    },
+    {
+      "email_id": "em_0033",
+      "scenario": "date_slip",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "date_slip"
+    },
+    {
+      "email_id": "em_0034",
+      "scenario": "date_slip",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "date_slip"
+    },
+    {
+      "email_id": "em_0035",
+      "scenario": "date_slip",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "date_slip"
+    },
+    {
+      "email_id": "em_0036",
+      "scenario": "substitution",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "substitution"
+    },
+    {
+      "email_id": "em_0037",
+      "scenario": "substitution",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "substitution"
+    },
+    {
+      "email_id": "em_0038",
+      "scenario": "substitution",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "substitution"
+    },
+    {
+      "email_id": "em_0039",
+      "scenario": "substitution",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "substitution"
+    },
+    {
+      "email_id": "em_0040",
+      "scenario": "substitution",
+      "field": "decision",
+      "expected": "needs_approval",
+      "got": "auto_confirm",
+      "predicted_decision": "auto_confirm",
+      "primary_reason": null,
+      "golden_reason": "substitution"
+    }
+  ],
+  "failures_total": 93
+}

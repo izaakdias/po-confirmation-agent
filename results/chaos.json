@@ -1,0 +1,913 @@
+{
+  "scenarios": [
+    {
+      "name": "flaky_erp_recovers",
+      "title": "Transient ERP 503s are retried and succeed once",
+      "checks": [
+        {
+          "name": "decision",
+          "expected": "auto_confirm",
+          "actual": "auto_confirm",
+          "passed": true
+        },
+        {
+          "name": "run status",
+          "expected": "processed",
+          "actual": "processed",
+          "passed": true
+        },
+        {
+          "name": "ERP confirmations for PO",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "ERP side-effect attempts",
+          "expected": 3,
+          "actual": 3,
+          "passed": true
+        },
+        {
+          "name": "ERP side-effect final status",
+          "expected": "succeeded",
+          "actual": "succeeded",
+          "passed": true
+        },
+        {
+          "name": "TMS shipments for PO",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "outbox kinds",
+          "expected": [
+            "confirmation_reply"
+          ],
+          "actual": [
+            "confirmation_reply"
+          ],
+          "passed": true
+        },
+        {
+          "name": "webhook events recorded",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "ERP mirror confirmations",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "commit_then_503_replays",
+      "title": "A 503 after the ERP committed is retried with the same key and does not duplicate",
+      "checks": [
+        {
+          "name": "decision",
+          "expected": "auto_confirm",
+          "actual": "auto_confirm",
+          "passed": true
+        },
+        {
+          "name": "run status",
+          "expected": "processed",
+          "actual": "processed",
+          "passed": true
+        },
+        {
+          "name": "ERP confirmations for PO",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "ERP side-effect attempts",
+          "expected": 2,
+          "actual": 2,
+          "passed": true
+        },
+        {
+          "name": "ERP side-effect final status",
+          "expected": "succeeded",
+          "actual": "succeeded",
+          "passed": true
+        },
+        {
+          "name": "ERP emitted one event",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "TMS shipments for PO",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "outbox kinds",
+          "expected": [
+            "confirmation_reply"
+          ],
+          "actual": [
+            "confirmation_reply"
+          ],
+          "passed": true
+        },
+        {
+          "name": "agent webhook events",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "dead_letter_then_retry",
+      "title": "An ERP outage dead-letters the write; replay after recovery confirms exactly once",
+      "checks": [
+        {
+          "name": "decision",
+          "expected": "auto_confirm",
+          "actual": "auto_confirm",
+          "passed": true
+        },
+        {
+          "name": "run status while ERP is down",
+          "expected": "failed_retryable",
+          "actual": "failed_retryable",
+          "passed": true
+        },
+        {
+          "name": "ERP confirmations while down",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "TMS shipments while down",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "supplier replies while down",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ERP side-effect status",
+          "expected": "dead_letter",
+          "actual": "dead_letter",
+          "passed": true
+        },
+        {
+          "name": "ERP side-effect attempts",
+          "expected": 3,
+          "actual": 3,
+          "passed": true
+        },
+        {
+          "name": "no approval created",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "run details carry lines for replay",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "retry count",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "retry succeeded",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "run status after retry",
+          "expected": "processed",
+          "actual": "processed",
+          "passed": true
+        },
+        {
+          "name": "ERP confirmations after retry",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "TMS shipments after retry",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "outbox kinds after retry",
+          "expected": [
+            "confirmation_reply"
+          ],
+          "actual": [
+            "confirmation_reply"
+          ],
+          "passed": true
+        },
+        {
+          "name": "total ERP attempts across retries",
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        {
+          "name": "ERP side-effect status after retry",
+          "expected": "succeeded",
+          "actual": "succeeded",
+          "passed": true
+        },
+        {
+          "name": "ERP mirror confirmations",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "duplicate_delivery",
+      "title": "Redelivery by Message-ID is a no-op; ERP idempotency rejects key reuse with a different payload",
+      "checks": [
+        {
+          "name": "first delivery decision",
+          "expected": "auto_confirm",
+          "actual": "auto_confirm",
+          "passed": true
+        },
+        {
+          "name": "second delivery status",
+          "expected": "duplicate",
+          "actual": "duplicate",
+          "passed": true
+        },
+        {
+          "name": "second delivery decision",
+          "expected": "duplicate",
+          "actual": "duplicate",
+          "passed": true
+        },
+        {
+          "name": "duplicate points to original email",
+          "expected": "em_0004",
+          "actual": "em_0004",
+          "passed": true
+        },
+        {
+          "name": "ERP confirmations for PO",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "TMS shipments for PO",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "supplier replies",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "ERP rejects a confirmation without Idempotency-Key",
+          "expected": 400,
+          "actual": 400,
+          "passed": true
+        },
+        {
+          "name": "first request with a fixed key",
+          "expected": 201,
+          "actual": 201,
+          "passed": true
+        },
+        {
+          "name": "replay with same key and payload",
+          "expected": 201,
+          "actual": 201,
+          "passed": true
+        },
+        {
+          "name": "replay is flagged",
+          "expected": "true",
+          "actual": "true",
+          "passed": true
+        },
+        {
+          "name": "key reuse with a different payload",
+          "expected": 409,
+          "actual": 409,
+          "passed": true
+        },
+        {
+          "name": "confirmations on the second PO",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "webhooks",
+      "title": "Webhook signatures, timestamp tolerance, replay dedupe and unknown event types",
+      "checks": [
+        {
+          "name": "tampered signature rejected",
+          "expected": 401,
+          "actual": 401,
+          "passed": true
+        },
+        {
+          "name": "rejected webhook not stored",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "stale timestamp rejected",
+          "expected": 401,
+          "actual": 401,
+          "passed": true
+        },
+        {
+          "name": "stale rejection reason",
+          "expected": "timestamp outside tolerance",
+          "actual": "timestamp outside tolerance",
+          "passed": true
+        },
+        {
+          "name": "missing signature rejected",
+          "expected": 401,
+          "actual": 401,
+          "passed": true
+        },
+        {
+          "name": "valid webhook accepted",
+          "expected": 200,
+          "actual": 200,
+          "passed": true
+        },
+        {
+          "name": "valid webhook status",
+          "expected": "processed",
+          "actual": "processed",
+          "passed": true
+        },
+        {
+          "name": "ERP mirror confirmations",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "replayed webhook accepted as duplicate",
+          "expected": 200,
+          "actual": 200,
+          "passed": true
+        },
+        {
+          "name": "replayed webhook status",
+          "expected": "duplicate",
+          "actual": "duplicate",
+          "passed": true
+        },
+        {
+          "name": "replay does not double count",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "webhook stored once",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "unknown event accepted",
+          "expected": 200,
+          "actual": 200,
+          "passed": true
+        },
+        {
+          "name": "unknown event status",
+          "expected": "ignored",
+          "actual": "ignored",
+          "passed": true
+        },
+        {
+          "name": "unknown event recorded as ignored",
+          "expected": "ignored",
+          "actual": "ignored",
+          "passed": true
+        },
+        {
+          "name": "rejected attempts audited",
+          "expected": 3,
+          "actual": 3,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "approval_flow",
+      "title": "Variance goes to the approval queue; approve executes once, reject writes nothing",
+      "checks": [
+        {
+          "name": "decision",
+          "expected": "needs_approval",
+          "actual": "needs_approval",
+          "passed": true
+        },
+        {
+          "name": "primary reason",
+          "expected": "price_variance",
+          "actual": "price_variance",
+          "passed": true
+        },
+        {
+          "name": "approval id returned",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "pending approvals",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "proposed action type",
+          "expected": "confirm_with_variances",
+          "actual": "confirm_with_variances",
+          "passed": true
+        },
+        {
+          "name": "proposal carries the supplier's lines",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "ERP untouched before approval",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "TMS untouched before approval",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "holding reply queued",
+          "expected": [
+            "holding_reply"
+          ],
+          "actual": [
+            "holding_reply"
+          ],
+          "passed": true
+        },
+        {
+          "name": "approve HTTP status",
+          "expected": 200,
+          "actual": 200,
+          "passed": true
+        },
+        {
+          "name": "approve ok",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "approval status",
+          "expected": "approved",
+          "actual": "approved",
+          "passed": true
+        },
+        {
+          "name": "decided_by recorded",
+          "expected": "ops.manager",
+          "actual": "ops.manager",
+          "passed": true
+        },
+        {
+          "name": "ERP confirmation after approval",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "TMS shipment after approval",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "outbox kinds after approve",
+          "expected": [
+            "holding_reply",
+            "confirmation_reply"
+          ],
+          "actual": [
+            "holding_reply",
+            "confirmation_reply"
+          ],
+          "passed": true
+        },
+        {
+          "name": "confirmations use the approved supplier prices",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "audit records the human decision",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "audit records who wrote to the ERP",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "second decision rejected with 409",
+          "expected": 409,
+          "actual": 409,
+          "passed": true
+        },
+        {
+          "name": "no duplicate confirmation after double click",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "no duplicate shipment after double click",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "no duplicate reply after double click",
+          "expected": 2,
+          "actual": 2,
+          "passed": true
+        },
+        {
+          "name": "shortfall decision",
+          "expected": "needs_approval",
+          "actual": "needs_approval",
+          "passed": true
+        },
+        {
+          "name": "shortfall primary reason",
+          "expected": "qty_variance",
+          "actual": "qty_variance",
+          "passed": true
+        },
+        {
+          "name": "reject HTTP status",
+          "expected": 200,
+          "actual": 200,
+          "passed": true
+        },
+        {
+          "name": "reject status",
+          "expected": "rejected",
+          "actual": "rejected",
+          "passed": true
+        },
+        {
+          "name": "rejected shortfall: no ERP write",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "rejected shortfall: no TMS write",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "rejected shortfall outbox",
+          "expected": [
+            "holding_reply",
+            "rejection_reply"
+          ],
+          "actual": [
+            "holding_reply",
+            "rejection_reply"
+          ],
+          "passed": true
+        },
+        {
+          "name": "audit records the rejection",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "cannot flip a rejected approval",
+          "expected": 409,
+          "actual": 409,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "guardrails",
+      "title": "Blocked cases never write to ERP or TMS",
+      "checks": [
+        {
+          "name": "multi_po: decision",
+          "expected": "needs_approval",
+          "actual": "needs_approval",
+          "passed": true
+        },
+        {
+          "name": "multi_po: primary reason",
+          "expected": "multiple_pos",
+          "actual": "multiple_pos",
+          "passed": true
+        },
+        {
+          "name": "multi_po: status",
+          "expected": "processed",
+          "actual": "processed",
+          "passed": true
+        },
+        {
+          "name": "supplier_mismatch: decision",
+          "expected": "needs_approval",
+          "actual": "needs_approval",
+          "passed": true
+        },
+        {
+          "name": "supplier_mismatch: primary reason",
+          "expected": "supplier_mismatch",
+          "actual": "supplier_mismatch",
+          "passed": true
+        },
+        {
+          "name": "supplier_mismatch: status",
+          "expected": "processed",
+          "actual": "processed",
+          "passed": true
+        },
+        {
+          "name": "unknown_po: decision",
+          "expected": "needs_approval",
+          "actual": "needs_approval",
+          "passed": true
+        },
+        {
+          "name": "unknown_po: primary reason",
+          "expected": "unknown_po",
+          "actual": "unknown_po",
+          "passed": true
+        },
+        {
+          "name": "unknown_po: status",
+          "expected": "processed",
+          "actual": "processed",
+          "passed": true
+        },
+        {
+          "name": "non_actionable: decision",
+          "expected": "ignore",
+          "actual": "ignore",
+          "passed": true
+        },
+        {
+          "name": "non_actionable: primary reason",
+          "expected": null,
+          "actual": null,
+          "passed": true
+        },
+        {
+          "name": "non_actionable: status",
+          "expected": "processed",
+          "actual": "processed",
+          "passed": true
+        },
+        {
+          "name": "supplier_question: decision",
+          "expected": "needs_approval",
+          "actual": "needs_approval",
+          "passed": true
+        },
+        {
+          "name": "supplier_question: primary reason",
+          "expected": "supplier_question",
+          "actual": "supplier_question",
+          "passed": true
+        },
+        {
+          "name": "supplier_question: status",
+          "expected": "processed",
+          "actual": "processed",
+          "passed": true
+        },
+        {
+          "name": "supplier_changes: decision",
+          "expected": "needs_approval",
+          "actual": "needs_approval",
+          "passed": true
+        },
+        {
+          "name": "supplier_changes: primary reason",
+          "expected": "supplier_change_request",
+          "actual": "supplier_change_request",
+          "passed": true
+        },
+        {
+          "name": "supplier_changes: status",
+          "expected": "processed",
+          "actual": "processed",
+          "passed": true
+        },
+        {
+          "name": "ERP confirmations total",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "TMS shipments total",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "outbox messages total",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "pending approvals",
+          "expected": 5,
+          "actual": 5,
+          "passed": true
+        },
+        {
+          "name": "runs executed",
+          "expected": 6,
+          "actual": 6,
+          "passed": true
+        },
+        {
+          "name": "no side effects attempted",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "name": "tms_outage_after_erp_commit",
+      "title": "TMS outage after the ERP write is retried without re-confirming the PO",
+      "checks": [
+        {
+          "name": "decision",
+          "expected": "auto_confirm",
+          "actual": "auto_confirm",
+          "passed": true
+        },
+        {
+          "name": "run status",
+          "expected": "failed_retryable",
+          "actual": "failed_retryable",
+          "passed": true
+        },
+        {
+          "name": "ERP confirmation committed",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "TMS shipments while down",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "supplier replies while down",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ERP side-effect status",
+          "expected": "succeeded",
+          "actual": "succeeded",
+          "passed": true
+        },
+        {
+          "name": "TMS side-effect status",
+          "expected": "dead_letter",
+          "actual": "dead_letter",
+          "passed": true
+        },
+        {
+          "name": "TMS side-effect attempts",
+          "expected": 3,
+          "actual": 3,
+          "passed": true
+        },
+        {
+          "name": "retry succeeded",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "run status after retry",
+          "expected": "processed",
+          "actual": "processed",
+          "passed": true
+        },
+        {
+          "name": "ERP confirmations after retry",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "ERP call skipped on retry (attempts unchanged)",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "TMS shipments after retry",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "TMS attempts across calls",
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        {
+          "name": "outbox kinds after retry",
+          "expected": [
+            "confirmation_reply"
+          ],
+          "actual": [
+            "confirmation_reply"
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "scenarios_total": 8,
+  "scenarios_passed": 8,
+  "checks_total": 136,
+  "checks_passed": 136,
+  "all_passed": true
+}
