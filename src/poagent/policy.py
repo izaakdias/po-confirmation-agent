@@ -75,6 +75,12 @@ def _manual(decision: str, reasons: list[str], summary: str, po_number: Optional
     )
 
 
+def _held_for_remarks(extraction: Extraction, po_number: str) -> PolicyDecision:
+    return _manual("needs_approval", ["unreconciled_remark"],
+                   f"PO {po_number} looks confirmed, but the supplier also wrote: \"{extraction.remarks[0]}\"", po_number,
+                   {"remarks": list(extraction.remarks)})
+
+
 def evaluate_policy(extraction: Extraction, po: Optional[PurchaseOrder], email: dict[str, Any],
                     erp_error: bool = False) -> PolicyDecision:
     """Turn an extraction plus the ERP PO into a decision with explicit reason codes."""
@@ -111,6 +117,8 @@ def evaluate_policy(extraction: Extraction, po: Optional[PurchaseOrder], email: 
 
     # --- confirmation path ------------------------------------------------
     if extraction.full_confirmation and not extraction.lines:
+        if extraction.remarks:
+            return _held_for_remarks(extraction, po_number)
         lines = [
             {
                 "line_no": line.line_no,
@@ -213,6 +221,8 @@ def evaluate_policy(extraction: Extraction, po: Optional[PurchaseOrder], email: 
 
     issues_sorted = _sorted_reasons(issues)
     if not issues_sorted:
+        if extraction.remarks:
+            return _held_for_remarks(extraction, po_number)
         clean_lines = [_erp_line(x) for x in confirmation_lines]
         action = {"type": "confirm", "po_number": po.po_number, "lines": clean_lines}
         return PolicyDecision(

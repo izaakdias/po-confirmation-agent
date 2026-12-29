@@ -247,6 +247,10 @@ def parse_tables(text: str, source: str = "body", default_currency: str = "") ->
     return out
 
 
+def _is_csv(item: dict[str, Any]) -> bool:
+    return str(item.get("filename", "")).lower().endswith(".csv") or "csv" in str(item.get("content_type", "")).lower()
+
+
 def parse_csv_text(content: str, filename: str, default_currency: str = "") -> list[ExtractedLine]:
     rows = [line for line in (content or "").replace("\r\n", "\n").replace("\r", "\n").split("\n") if line.strip()]
     if len(rows) < 2:
@@ -328,6 +332,95 @@ _FULL_RE = re.compile(
     re.IGNORECASE,
 )
 _BACKORDER_RE = re.compile(r"back[\s-]?order", re.IGNORECASE)
+
+
+# ---------------------------------------------------------------------------
+# Remarks: anything the supplier wrote that is not recognised as harmless
+# ---------------------------------------------------------------------------
+
+_GREETING_RE = re.compile(r"^(?i:hi|hello|dear|good (?:morning|afternoon))(?: (?:[A-Z][\w'-]*|all|team|there)){0,3}[,!.]?$")
+_SIGN_OFF_RE = re.compile(r"^(?:(?:best|kind|warm|many)\s+)?(?:regards|wishes|thanks|cheers|sincerely)[,.!]?$|^yours\s+\w+[,.]?$", re.IGNORECASE)
+_SIGNATURE_RE = re.compile(
+    r"^(?:\S+@\S+|(?:https?://|www\.)\S+|\+[\d\s()-]{6,}|(?:[A-Z][\w.&'-]*|van|von|de|der|and|of|&)(?:,?\s+(?:[A-Z][\w.&'-]*|van|von|de|der|and|of|&))*)$"
+)
+_COURTESY_RE = re.compile(
+    r"^(?:(?:many )?thanks|thank you)(?: (?:very much )?for (?:your|the) (?:order|message|patience|email|purchase order))?[.!]?$|"
+    r"^(?:apologies|sorry) for the (?:delayed|slow|late) (?:reply|response)[.!]?$|"
+    r"^please let us know if you need anything else[.!]?$|"
+    r"^our dispatch team will (?:share the tracking details shortly|send the shipping notice once the goods leave our warehouse)[.!]?$|"
+    r"^we will (?:notify you as soon as the shipment is booked|arrange collection with our forwarder this week)[.!]?$|"
+    r"^all prices are in (?:USD|EUR|GBP)[.!]?$",
+    re.IGNORECASE,
+)
+_CONFIRM_PHRASES_RE = re.compile(r"\b(?:our confirmation|our standard lead time covers|following your message|please note that)\b", re.IGNORECASE)
+_CONFIRM_VOCAB = frozenset(
+    "a we are is this to that hereby pleased happy confirm confirmed confirming confirmation accept accepted acknowledge "
+    "order po purchase number no ref reference in full all lines items entire whole as per the terms and at agreed prices "
+    "quantities dates date delivery schedule required ordered without changes with will be supplied ship accordance on or "
+    "before follows following below against for of please find attached thank you your".split()
+)
+_SUBJECT_CAVEAT_RE = re.compile(
+    r"[€$£%]|\b(?:USD|EUR|GBP|but|except\w*|only|partial\w*|short\w*|late|delay\w*|new|chang\w*|increase\w*|revis\w*|updat\w*|"
+    r"back\s?-?order\w*|substitut\w*|not|cannot|unable)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_plain_confirmation(sentence: str) -> bool:
+    """True if every word belongs to a small confirmation vocabulary; one unknown word is enough to hold."""
+    bare = _CONFIRM_PHRASES_RE.sub(" ", _PO_NUMBER_RE.sub(" ", sentence))
+    if re.search(r"[\d%€$£?]", bare) or not (_CONFIRM_RE.search(sentence) or _FULL_RE.search(sentence)):
+        return False
+    return all(word in _CONFIRM_VOCAB for word in re.findall(r"[^\W\d_]+", bare.lower()))
+
+
+def _unread_columns(header_cells: list[str]) -> list[str]:
+    columns = _map_header(header_cells) or {}
+    return [f"Unread column: {cell}" for i, cell in enumerate(header_cells) if cell and i not in columns.values()]
+
+
+def _body_remarks(latest: str, used: set[str]) -> list[str]:
+    remarks: list[str] = []
+    in_signature = False
+    for text in filter(None, map(str.strip, latest.split("\n"))):
+        if text in used or _GREETING_RE.match(text):
+            continue
+        if _SIGN_OFF_RE.match(text):
+            in_signature = True
+            continue
+        if in_signature and _SIGNATURE_RE.match(text):
+            continue
+        cells = _split_cells(text) if "|" in text or "\t" in text else []
+        if cells and _is_separator(cells):
+            continue
+        if cells and _map_header(cells):
+            remarks.extend(_unread_columns(cells))
+            continue
+        remarks.extend(s for s in split_sentences(text) if not _COURTESY_RE.match(s) and not _is_plain_confirmation(s))
+    return remarks
+
+
+def _attachment_remarks(email: dict[str, Any], used: set[str]) -> list[str]:
+    remarks: list[str] = []
+    readable = {id(item) for item in attachment_items(email)}
+    for item in email.get("attachments") or []:
+        name = str(item.get("filename", "attachment")) if isinstance(item, dict) else "attachment"
+        if id(item) not in readable or not _is_csv(item):
+            remarks.append(f"Unread attachment: {name}")
+            continue
+        rows = [row for row in str(item["content"]).splitlines() if row.strip()]
+        if rows:
+            remarks.extend(_unread_columns([cell.strip() for cell in next(csv.reader([rows[0]]))]))
+            remarks.extend(row.strip() for row in rows[1:] if row.strip() not in used)
+    return remarks
+
+
+def find_remarks(email: dict[str, Any], latest: str, lines: list[ExtractedLine]) -> list[str]:
+    """Return everything in a confirmation that a person still has to read."""
+    used = {line.evidence.snippet for line in lines if line.evidence}
+    subject = str(email.get("subject", "") or "")
+    remarks = [subject] if _SUBJECT_CAVEAT_RE.search(subject) else []
+    return remarks + _body_remarks(latest, used) + _attachment_remarks(email, used)
 
 
 def _sentence_with(text: str, pattern: re.Pattern[str]) -> str:
@@ -422,10 +515,8 @@ def extract_grounded(email: dict[str, Any]) -> Extraction:
     lines.extend(parse_tables(latest, "body", note_currency))
     lines.extend(parse_bullets(latest, "body", note_currency))
     for item in attachment_items(email):
-        filename = str(item.get("filename", "attachment"))
-        content_type = str(item.get("content_type", "")).lower()
-        if filename.lower().endswith(".csv") or "csv" in content_type:
-            lines.extend(parse_csv_text(str(item["content"]), filename, note_currency))
+        if _is_csv(item):
+            lines.extend(parse_csv_text(str(item["content"]), str(item.get("filename", "attachment")), note_currency))
     if _BACKORDER_RE.search(latest):
         notes.append("backorder")
 
@@ -448,6 +539,7 @@ def extract_grounded(email: dict[str, Any]) -> Extraction:
         currency=currency,
         evidence=evidence,
         notes=notes,
+        remarks=find_remarks(email, latest, lines) if intent == "confirm" else [],
     )
     return _finish(email, extraction, sources)
 

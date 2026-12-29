@@ -25,6 +25,7 @@ REASON_SEVERITY: dict[str, int] = {
     "missing_lines": 66,
     "price_variance": 60,
     "ambiguous_intent": 58,
+    "unreconciled_remark": 57,
     "supplier_question": 55,
     "date_slip": 50,
     "non_actionable": 0,
@@ -46,6 +47,7 @@ REASON_LABELS: dict[str, str] = {
     "missing_lines": "Some PO lines are not confirmed",
     "price_variance": "Quoted unit price differs from the PO",
     "ambiguous_intent": "Intent is not clearly a confirmation",
+    "unreconciled_remark": "Supplier wrote something the agent could not reconcile",
     "supplier_question": "Supplier asks a question before confirming",
     "date_slip": "Promised date is later than required",
     "non_actionable": "Auto-reply, newsletter or other non-actionable message",
@@ -135,6 +137,8 @@ class Extraction:
     currency: str = ""
     evidence: list[Evidence] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    # Whatever the extractor could not account for. Any remark blocks auto-confirmation.
+    remarks: list[str] = field(default_factory=list)
     ungrounded: bool = False
 
     @property
@@ -151,6 +155,7 @@ class Extraction:
             "currency": self.currency,
             "evidence": [ev.to_dict() for ev in self.evidence],
             "notes": list(self.notes),
+            "remarks": list(self.remarks),
             "ungrounded": self.ungrounded,
         }
 
@@ -165,6 +170,7 @@ class Extraction:
             currency=str(data.get("currency", "") or "").upper(),
             evidence=[Evidence.from_dict(x) for x in data.get("evidence", [])],
             notes=[str(n) for n in data.get("notes", [])],
+            remarks=[str(n) for n in data.get("remarks", [])],
             ungrounded=bool(data.get("ungrounded", False)),
         )
 
