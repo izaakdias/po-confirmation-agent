@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PO confirmations</title>
+<style>
+:root{--ink:#17211d;--mute:#5b6862;--line:#d5dcd8;--bg:#f3f5f3;--card:#fff;--ok:#11663f;--okbg:#e0f1e7;--hold:#8a4300;--holdbg:#fdebd3;--bad:#a02020}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0}header p{margin:0;color:var(--mute);font-size:14px;flex:1}
+main{display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1.15fr);gap:20px;padding:20px 24px;max-width:1500px;margin:auto}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:15px;margin:0 0 10px}section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid #aeb8b3;background:#fff;color:var(--ink);padding:9px 14px}
+button:focus-visible,textarea:focus-visible{outline:3px solid #2b6fd6;outline-offset:2px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}button:disabled{opacity:.5;cursor:default}
+nav button{display:block;width:100%;text-align:left;margin-bottom:8px;padding:12px}nav button[aria-current=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+nav small{display:block;color:var(--mute);margin-top:2px}
+textarea,.mail{width:100%;font:13.5px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{height:330px;border:1px solid var(--line);border-radius:6px;padding:10px;resize:vertical;color:inherit}
+mark{background:#fff0a8;color:inherit;border-radius:3px;padding:1px 0}mark.x{background:#ffd3b0}
+.meta{color:var(--mute);font-size:14px;margin:0 0 10px;overflow-wrap:anywhere}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th{font-weight:600;font-size:13px;color:var(--mute)}th:first-child,td:first-child{text-align:left}td small{display:block;color:var(--mute)}
+td.diff{background:var(--holdbg);font-weight:650;color:var(--hold)}
+.verdict{border-radius:8px;padding:14px 16px;margin-bottom:14px}.verdict b{display:block;font-size:19px}.auto{background:var(--okbg);color:var(--ok)}.held{background:var(--holdbg);color:var(--hold)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}.sys{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sys div{border:1px solid var(--line);border-radius:6px;padding:12px}.sys b{display:block;font-size:22px}.sys small{color:var(--mute);overflow-wrap:anywhere}
+ol{margin:0;padding-left:20px;font-size:14px}ol span{color:var(--mute)}#msg{font-weight:600;margin:10px 0 0}
+</style></head><body>
+<header><h1>PO confirmations</h1><p>Synthetic data. Mock ERP and TMS over HTTP. Deterministic extraction, no LLM call.</p><button id="reset">Reset demo</button></header>
+<main><nav aria-label="Inbox"><h2>Supplier inbox</h2><div id="list"></div></nav><div id="left"></div><div id="right" aria-live="polite"></div></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const eur=n=>"€"+Number(n).toFixed(2);let items=[],cur="clean",msg="",busy=false;
+const STEP={email_received:"Email received",extracted:"Values extracted with evidence",decision:"Decision made",approval_created:"Sent to approval queue",approval_decided:"Buyer decided",approval_already_decided:"Second decision refused",erp_confirmation_recorded:"ERP confirmation written",tms_shipment_created:"Shipment booked in TMS",approval_executed:"Approved action executed",approval_rejected:"Rejected, nothing written"};
+const REASON={price_variance:"Price differs",qty_variance:"Quantity differs",date_slip:"Later delivery",unreconciled_remark:"Unreconciled remark",supplier_mismatch:"Sender is not the supplier on this PO",supplier_change_request:"Supplier asks to change terms",ambiguous_intent:"Not clearly a confirmation",missing_lines:"PO lines missing",no_po_reference:"No PO reference",unknown_po:"Unknown PO",substitution:"Different part offered",currency_mismatch:"Currency differs",supplier_rejected:"Supplier declined",supplier_question:"Supplier has a question",duplicate_line:"Part listed twice",multiple_pos:"More than one PO"};
+async function api(u,b){const r=await fetch(u,b===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw Error((await r.json()).detail||r.status);return r.json()}
+const status=i=>!i.run?"New":i.approval?({pending:"Needs approval",approved:"Approved",rejected:"Rejected"}[i.approval.status]||i.approval.status):i.run.decision==="auto_confirm"?"Confirmed automatically":"Ignored";
+function mail(i){const ex=i.run.details.extraction||{},rem=ex.remarks||[],sn=[...(ex.lines||[]).map(l=>[l.evidence&&l.evidence.snippet,""]),...rem.map(r=>[r,"x"])].filter(x=>x[0]);
+ let h=esc(i.body);for(const[s,c]of sn)h=h.replace(esc(s),m=>`<mark class="${c}">${m}</mark>`);return h}
+function compare(i){const ex=(i.run&&i.run.details.extraction&&i.run.details.extraction.lines)||[],by=Object.fromEntries(ex.map(l=>[l.sku,l]));
+ return `<div class="scroll"><table><tr><th>Part</th><th>PO qty</th><th>Supplier</th><th>PO price</th><th>Supplier</th></tr>${i.purchase_order.lines.map(l=>{const s=by[l.sku],q=s&&s.qty!==l.qty,p=s&&Math.abs(s.unit_price-l.unit_price)/l.unit_price>.005;return `<tr><td>${esc(l.sku)}<small>${esc(l.description)}</small></td><td>${l.qty}</td><td class="${q?"diff":""}">${s?s.qty:"–"}</td><td>${eur(l.unit_price)}</td><td class="${p?"diff":""}">${s?eur(s.unit_price):"–"}</td></tr>`}).join("")}</table></div>`}
+function render(){const i=items.find(x=>x.id===cur);
+ $("#list").innerHTML=items.map(x=>`<button data-id="${x.id}" aria-current="${x.id===cur}">${esc(x.title)}<small>PO ${x.po}<br>${status(x)}</small></button>`).join("");
+ $("#left").innerHTML=`<section><h2>Email</h2><p class="meta">From: ${esc(i.from)}<br>Subject: Re: PO ${i.po}</p>${i.run?`<div class="mail">${mail(i)}</div>`:`<textarea id="body" aria-label="Email body" spellcheck="false">${esc(i.body)}</textarea><div class="row"><button class="primary" id="go">Process email</button></div>`}</section>`;
+ let r="";const a=i.approval;
+ if(i.run){const auto=i.run.decision==="auto_confirm",can=a&&a.proposed_action.type==="confirm_with_variances";
+  r+=`<section><div class="verdict ${auto?"auto":"held"}"><b>${auto?"Confirmed automatically":a?"Held for a person":"Ignored"}</b>${esc(auto?"Every line matches the PO.":(i.run.reasons||[]).map(x=>REASON[x]||x).join(" · "))}</div>`;
+  if(a&&!can)r+=`<p>${esc(a.summary)}</p>`;r+=compare(i);
+  if(a){const open=a.status==="pending";r+=`<div class="row">`;
+   if(can&&a.status!=="rejected")r+=`<button class="primary" data-d="approve">${open?"Approve supplier terms":"Approve again"}</button>`;
+   if(open)r+=`<button data-d="reject">Reject</button>`;r+=`</div>`}
+  r+=msg?`<p id="msg">${esc(msg)}</p>`:"";r+=`</section>`}
+ else r+=`<section><h2>Purchase order ${i.po}</h2>${compare(i)}</section>`;
+ const c=i.confirmations,s=i.shipments;
+ r+=`<section><h2>What was written for this PO</h2><div class="sys"><div>ERP confirmations<b>${c.length}</b><small>${c[0]?esc(c[0].confirmation_id):"Nothing written"}</small></div><div>TMS shipments<b>${s.length}</b><small>${s[0]?esc(s[0].shipment_id):"Nothing written"}</small></div></div></section>`;
+ if(i.audit.length)r+=`<section><h2>Audit trail</h2><ol>${i.audit.map(e=>`<li>${esc(STEP[e.action]||e.action.replace(/_/g," "))} <span>by ${esc(e.actor.replace("human:",""))}</span></li>`).join("")}</ol></section>`;
+ $("#right").innerHTML=r}
+async function act(f){if(busy)return;busy=true;try{await f()}catch(e){msg="Error: "+e.message}busy=false;render()}
+const put=n=>items=items.map(x=>x.id===n.id?n:x);
+document.onclick=e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.id){cur=t.dataset.id;msg="";render()}
+ else if(t.id==="go"){const body=$("#body").value;act(async()=>{msg="";put(await api(`/ui/items/${cur}/process`,{body}))})}
+ else if(t.dataset.d)act(async()=>{const x=await api(`/ui/items/${cur}/decision`,{decision:t.dataset.d});put(x.item);msg=x.http_status===409?"409: already decided. No second write.":t.dataset.d==="approve"?"Approved. Written once to the ERP and TMS.":"Rejected. Nothing was written."})
+ else if(t.id==="reset")act(async()=>{await api("/ui/reset",{});msg="";cur="clean";items=(await api("/ui/items")).items})};
+api("/ui/items").then(d=>{items=d.items;render()});
+</script></body></html>

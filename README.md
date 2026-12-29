@@ -10,7 +10,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 open demo_out/report.html
 ```
 
-![CI](https://github.com/izaakdias/po-confirmation-agent/actions/workflows/ci.yml/badge.svg) ![Tests](https://img.shields.io/badge/tests-66%20passing-0f7b52) ![Routing accuracy](https://img.shields.io/badge/routing%20accuracy-25.6%25%20%E2%86%92%20100%25-1f4fd8) ![Unsafe auto-confirms](https://img.shields.io/badge/unsafe%20auto--confirms-45%20%E2%86%92%200-0f7b52) ![Resilience checks](https://img.shields.io/badge/resilience%20checks-136%2F136%20passing-0f7b52)
+![CI](https://github.com/izaakdias/po-confirmation-agent/actions/workflows/ci.yml/badge.svg) ![Tests](https://img.shields.io/badge/tests-111%20passing-0f7b52) ![Routing accuracy](https://img.shields.io/badge/routing%20accuracy-25.6%25%20%E2%86%92%20100%25-1f4fd8) ![Unsafe auto-confirms](https://img.shields.io/badge/unsafe%20auto--confirms-45%20%E2%86%92%200-0f7b52) ![Resilience checks](https://img.shields.io/badge/resilience%20checks-136%2F136%20passing-0f7b52)
 
 ![Evaluation report preview](docs/report_preview.png)
 
@@ -22,7 +22,7 @@ This repository is a working demo of that workflow end to end, with the numbers 
 
 - **Supplier email intake** — newest-message extraction (bottom-posted and top-posted quotes, Outlook-style blocks), HTML tables, pipe tables with different headers, bullet lines, CSV attachments, several date and price formats, PO reference variants.
 - **Evidence-grounded extraction** — every PO reference, intent and line item carries `{snippet, source, verified}`; a grounding gate rejects snippets that are not found in the source.
-- **Reconciliation against the ERP PO** — price tolerance ±0.5%, promised date up to +2 days after the required date, exact quantity, SKU match, currency match, sender-domain match; 18 explicit reason codes with severity ordering.
+- **Reconciliation against the ERP PO** — price tolerance ±0.5%, promised date up to +2 days after the required date, exact quantity, SKU match, currency match, sender-domain match; 19 explicit reason codes with severity ordering.
 - **Idempotent execution** — deterministic `Idempotency-Key`s for ERP confirmations and TMS shipments, Message-ID dedupe on intake, retries with backoff, dead-letter and replay, and continuation after partial failure (TMS down after the ERP already committed).
 - **Human approval queue** — approve executes the proposed action once; reject writes nothing and replies to the supplier; a second decision returns `409` and never duplicates a side effect.
 - **Signed webhooks** — HMAC-SHA256 over `timestamp.raw_body`, 300 s tolerance, event-id dedupe, unknown event types recorded as ignored, and an ERP mirror table updated from events.
@@ -148,6 +148,10 @@ poagent serve --state-dir state/agent --erp-url http://127.0.0.1:8100 --tms-url 
 poagent send --agent-url http://127.0.0.1:8000 --corpus data/corpus --limit 12
 ```
 
+### Approval UI (local demo)
+
+`python -m poagent.demo_ui` starts the agent, mock ERP and mock TMS and serves a small approval screen at `http://127.0.0.1:8765`. Four synthetic emails: a clean match, a price and quantity variance, a caveat hidden in one sentence, and a look-alike sender. No auth; localhost only.
+
 ### Agent API
 
 | Method and path | What it does |
@@ -186,7 +190,8 @@ Three containers from one image: `erp` on 8100 (seeded with the corpus POs, deli
 - **The mock ERP/TMS are synthetic.** They implement the contracts this agent relies on (REST/JSON, required idempotency keys, replay headers, `409` on key reuse with a different payload, signed webhooks, server-side validation of line numbers and SKUs). A production adapter would map the same client boundary to SAP/Oracle/Dynamics and a TMS API; the policies, keys and event handling stay the same.
 - **Extraction is deterministic, not an LLM call.** That makes the measured numbers reproducible, offline and free. The extractor sits behind one function (`extract(email, extractor)`); swapping in an LLM that returns citations would not change the grounding gate, policy, execution or evals, and the gate would reject any value without a verified snippet.
 - **The corpus is synthetic and exception-heavy.** 60 of 75 unique emails are exceptions; the 26.7% straight-through rate is a property of this mix. The 100% scores describe this harness and corpus, not real supplier mailboxes.
-- **Local scope.** Single process, SQLite, no auth on the API (it binds localhost in the demo), English emails, one buyer organisation. Production next steps: authentication, ERP-specific adapters, an approval UI, Postgres, LLM extraction with cite-or-abstain, PII redaction and load/latency testing at mailbox scale.
+- **Prose caveats fail closed.** "Confirmed, but the price is now 4.10. Rest as ordered." used to be auto-confirmed, because "as ordered" counted as a full confirmation and the synthetic corpus had no such email. A confirmation is now automatic only if every sentence, table column and attachment is recognised; anything else goes to a person as `unreconciled_remark`. Two exceptions: subject lines are checked against a list of warning words, and capitalised names after a sign-off are read as a signature. The cost is more manual reviews on unusual but harmless wording. See `tests/test_remarks.py`.
+- **Local scope.** Single process, SQLite, no auth on the API (it binds localhost in the demo), English emails, one buyer organisation. Production next steps: authentication, ERP-specific adapters, a production approval UI (the bundled one is a demo), Postgres, LLM extraction with cite-or-abstain, PII redaction and load/latency testing at mailbox scale.
 
 ## Repository layout
 
@@ -208,7 +213,7 @@ src/poagent/
   report.py         standalone HTML report + Markdown summary
   demo.py, cli.py   one-command demo and the `poagent` CLI
   server.py         background uvicorn helper for tests and demo
-tests/              66 pytest tests: corpus, extraction, policy, integrations,
+tests/              111 pytest tests: corpus, extraction, policy, integrations,
                     agent flows, API/webhooks, full demo + gate
 docs/report.html    measured report (generated by `poagent demo`)
 results/            raw measured runs and summary
